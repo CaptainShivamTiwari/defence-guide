@@ -1,5 +1,6 @@
 import Link from "next/link";
 import EligibilityForm from "./EligibilityForm";
+import LocalChecklist from "./LocalChecklist";
 
 const STAGES = [
   {
@@ -110,6 +111,9 @@ export default function NdaPage() {
 
       {/* Interactive Eligibility Pre-Check */}
       <EligibilityForm />
+
+      {/* Guest-First Local Checklist (IndexedDB) */}
+      <LocalChecklist />
 
       {/* Accessible Stage-List Roadmap */}
       <section aria-labelledby="roadmap-heading" className="space-y-4">
