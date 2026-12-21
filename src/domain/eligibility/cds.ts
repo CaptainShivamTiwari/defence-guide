@@ -92,7 +92,7 @@ export function evaluateCdsEligibility(
       streamFailMsg: string;
     }
   ): CdsAcademyVerdict => {
-    if (missingCore) {
+    if (!dateOfBirth || !gender || !maritalStatus || !educationStatus) {
       return {
         academyCode,
         academyName,
