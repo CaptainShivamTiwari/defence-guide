@@ -1,6 +1,7 @@
 import Link from "next/link";
 import EligibilityForm from "./EligibilityForm";
 import LocalChecklist from "./LocalChecklist";
+import NoticeReaderBox from "./NoticeReaderBox";
 
 const STAGES = [
   {
@@ -33,12 +34,17 @@ const STAGES = [
 export default function NdaPage() {
   return (
     <main className="mx-auto max-w-4xl space-y-8 px-4 py-8 text-slate-900">
-      <nav aria-label="Breadcrumb" className="text-sm text-slate-600">
-        <Link href="/" className="underline hover:text-slate-900">
-          Home
-        </Link>{" "}
-        / <span className="font-medium text-slate-900">NDA &amp; NA (I), 2027</span>
-      </nav>
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-slate-600">
+        <nav aria-label="Breadcrumb">
+          <Link href="/" className="underline hover:text-slate-900">
+            Home
+          </Link>{" "}
+          / <span className="font-medium text-slate-900">NDA &amp; NA (I), 2027</span>
+        </nav>
+        <Link href="/status" className="font-medium underline hover:text-slate-900">
+          Sources &amp; Data Status →
+        </Link>
+      </div>
 
       {/* Mandatory Independence & Anti-Scam Notice */}
       <aside
@@ -111,6 +117,9 @@ export default function NdaPage() {
 
       {/* Interactive Eligibility Pre-Check */}
       <EligibilityForm />
+
+      {/* Grounded Notice Reader (Reads Verified Clauses from Neon) */}
+      <NoticeReaderBox />
 
       {/* Guest-First Local Checklist (IndexedDB) */}
       <LocalChecklist />
