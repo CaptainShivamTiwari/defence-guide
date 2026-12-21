@@ -3,10 +3,8 @@ import { and, eq } from "drizzle-orm";
 import { AssistantQueryRequestSchema } from "@/domain/contracts";
 import { db } from "@/db";
 import { evidenceSpans, sourceDocuments } from "@/db/schema";
-import {
-  generateGroundedNoticeAnswer,
-  type IndexedEvidence,
-} from "@/ai/noticeReader";
+import { type IndexedEvidence } from "@/ai/noticeReader";
+import { answerNoticeQuestionWithLlmGate } from "@/ai/llmNoticeReader";
 
 export async function POST(request: Request) {
   try {
@@ -45,7 +43,7 @@ export async function POST(request: Request) {
       );
 
     const asOf = rows[0]?.humanVerifiedAt ?? "unknown";
-    const result = generateGroundedNoticeAnswer(parsed.data, rows, asOf);
+    const result = await answerNoticeQuestionWithLlmGate(parsed.data, rows, asOf);
 
     return NextResponse.json(result, {
       status: 200,
