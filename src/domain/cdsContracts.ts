@@ -1,6 +1,7 @@
 import { z } from "zod";
-import type { EvidenceCitation, RuleEvaluationResult } from "./contracts";
+import { RuleEvaluationResultSchema, type EvidenceCitation } from "./contracts";
 
+export type RuleEvaluationResult = z.infer<typeof RuleEvaluationResultSchema>;
 export const CdsEligibilityRequestSchema = z.object({
   dateOfBirth: z
     .string()

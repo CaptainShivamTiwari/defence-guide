@@ -1,8 +1,9 @@
-import type { EvidenceCitation, RuleEvaluationResult } from "../contracts";
+import type { EvidenceCitation } from "../contracts";
 import type {
   CdsAcademyVerdict,
   CdsEligibilityRequest,
   CdsEligibilityResponse,
+  RuleEvaluationResult,
 } from "../cdsContracts";
 
 const RELEASE_ID = "cds-2027-i-v1";
