@@ -275,12 +275,17 @@ export function evaluateCdsEligibility(
     summary = `Matches published rules for ${eligibleCount} of 5 CDS (I), 2027 academy tracks. Review academy-specific details below.`;
   }
 
-  const ruleBreakdown: RuleEvaluationResult[] = academies.map((a) => ({
+const ruleBreakdown: RuleEvaluationResult[] = academies.map((a) => ({
     ruleId: `cds-${a.academyCode.toLowerCase()}`,
-    ruleLabel: a.academyName,
-    status: a.status,
+    label: a.academyName,
+    outcome:
+      a.status === "meets_published_rule"
+        ? "meets"
+        : a.status === "does_not_meet_rule"
+        ? "does_not_meet"
+        : "more_information_needed",
     explanation: a.reasons.join(" "),
-    citations: a.citations,
+    citationId: a.citations[0]?.id ?? "upsc-cds-2027-i-education",
   }));
 
   return {
