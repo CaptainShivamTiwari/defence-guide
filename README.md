@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Indian Defence Career Navigator (`defence-guide`)
 
-## Getting Started
+[![CI — Typecheck & Tests](https://github.com/CaptainShivamTiwari/defence-guide/actions/workflows/ci.yml/badge.svg)](https://github.com/CaptainShivamTiwari/defence-guide/actions/workflows/ci.yml)
 
-First, run the development server:
+**Live Demo:** https://defence-guide.vercel.app
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+An independent, offline-first, and source-cited career guidance web application for Indian Armed Forces recruitment—starting with **NDA & NA (I), 2027** (`UPSC Notice 3/2027 NDA-I`) and **CDS (I), 2027** (`UPSC Notice 4/2027-CDS-I`).
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+> **Independence Notice:** Not affiliated with the Government of India, Ministry of Defence, or UPSC. No applications, payments, OTPs, or identity documents are collected.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Why This Architecture Matters (Engineering Highlights)
 
-## Learn More
+1. **Deterministic Rules Over Probabilistic Chatbots:** Eligibility verdicts (DOB boundaries, marital status, wing/academy degree rules, DGCA CPL relaxations) are computed by pure TypeScript rule engines (`src/domain/eligibility/`) backed by **18 golden boundary tests**—never by an LLM.
+2. **Citation-Gated AI Notice Reader + Kill Switch:** The AI assistant (`src/ai/llmNoticeReader.ts`) wraps Gemini structured JSON output behind 3 hard guardrails:
+   - **Pre-LLM Abstention:** Blocks cutoff predictions, selection probability, medical fitness clearance, and prompt-injection overrides.
+   - **Post-Generation Citation Validator:** Strips or rejects responses containing unknown/hallucinated citation IDs or unverified URLs.
+   - **Zero-Cost Safe Fallback:** Automatically degrades to deterministic retrieval-only mode when `AI_ENABLED !== "true"`, API keys are absent, or validation/provider calls fail (**12 automated AI safety evals**).
+3. **Bitemporal Data Governance (Neon Postgres + Drizzle ORM):** Keeps `official_published_at`, `last_checked_at` (automated daily GitHub Actions monitor), and `human_verified_at` strictly separate across release-versioned tables (`content_releases`, `source_documents`, `evidence_spans`, `recruitment_cycles`).
+4. **Guest-First Privacy & Offline PWA:** Zero login or server-side user tracking. Checklists persist locally in browser **IndexedDB** (`src/pwa/localPlanStore.ts`) with one-click JSON export and device wipe; eligibility and assistant APIs enforce `Cache-Control: no-store`.
 
-To learn more about Next.js, take a look at the following resources:
+---
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## System Architecture
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+Browser (Next.js App Router + Tailwind + IndexedDB Local Checklist + PWA Manifest)
+   │
+   ├── POST /api/v1/eligibility/evaluations  ──▶ Deterministic NDA Engine (8 Golden Tests)
+   ├── POST /api/v1/eligibility/cds          ──▶ Deterministic 5-Academy CDS Engine (10 Golden Tests)
+   ├── POST /api/v1/assistant/queries        ──▶ Pre-LLM Guardrail ─▶ Neon Evidence Spans ─▶ Gemini Gate (12 AI Evals)
+   └── GET  /api/v1/status/freshness         ──▶ Neon Postgres (Singapore ap-southeast-1 / Vercel sin1)
+                                                    ▲
+   GitHub Actions Daily Cron (check-freshness.ts) ──┘ (Updates last_checked_at only; never human_verified_at)
