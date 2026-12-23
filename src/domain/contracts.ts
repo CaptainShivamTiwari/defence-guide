@@ -50,7 +50,7 @@ export const EligibilityResponseSchema = z.object({
 // 4. Grounded AI Assistant Contract (Track B)
 export const AssistantQueryRequestSchema = z.object({
   mode: z.enum(["notice_reader", "eligibility_explainer"]),
-  entrySlug: z.literal("nda"),
+  entrySlug: z.enum(["nda", "cds"]),
   releaseId: z.string(),
   question: z.string().min(3).max(500),
   // Only pass computed rule summaries here—NEVER raw DOB or personal info

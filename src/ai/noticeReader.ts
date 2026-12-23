@@ -32,6 +32,9 @@ const TOPIC_KEYWORDS: Record<string, string[]> = {
   education_army: ["army", "12th", "class 12", "appearing", "arts", "commerce", "stream", "2027"],
   education_airforce_navy: ["air force", "navy", "naval", "pcm", "physics", "maths", "mathematics", "chemistry"],
   application_fee: ["fee", "fees", "cost", "100", "exempt", "exemption", "sc", "st", "obc", "ews", "ward", "sainik"],
+  vacancies: ["vacancy", "vacancies", "seats", "451", "ima", "ina", "afa", "ota", "ncc", "how many"],
+  age_limit_afa: ["afa", "air force", "flying", "cpl", "dgca", "pilot", "26", "24", "2002"],
+  education: ["degree", "graduate", "graduation", "engineering", "btech", "bsc", "final year", "qualification", "ima", "ina", "ota", "afa"],
 };
 
 export function retrieveRelevantSpans(
@@ -109,11 +112,15 @@ export function generateGroundedNoticeAnswer(
   // 2. Retrieve verified spans strictly from the active release
   const matched = retrieveRelevantSpans(request.question, activeReleaseSpans);
 
+  
+  // 3. Abstain if no verified evidence covers the question
+  const entryTitle =
+    request.entrySlug === "cds" ? "CDS (I), 2027" : "NDA & NA (I), 2027";
+
   // 3. Abstain if no verified evidence covers the question
   if (matched.length === 0) {
     return {
-      answer:
-        "I do not have verified official evidence in the current NDA & NA (I), 2027 release to answer that question.",
+      answer: `I do not have verified official evidence in the current ${entryTitle} release to answer that question.`,
       asOf,
       releaseId: request.releaseId,
       citations: [],
@@ -122,7 +129,7 @@ export function generateGroundedNoticeAnswer(
         request.releaseId +
         ".",
       officialNextAction:
-        "Check the full official UPSC Notice 3/2027 NDA-I PDF at https://upsc.gov.in/exam-notification/.",
+        "Check the full official UPSC notice PDF at https://upsc.gov.in/exam-notification/.",
     };
   }
 
