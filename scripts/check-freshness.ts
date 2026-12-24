@@ -17,15 +17,25 @@ async function runFreshnessCheck() {
   const docs = await db.select().from(sourceDocuments);
   console.log(`Checking ${docs.length} official source document(s)...`);
 
+  let blockedCount = 0;
+
   for (const doc of docs) {
     try {
       const res = await fetch(doc.officialUrl, {
         method: "GET",
         headers: {
-          "User-Agent": "DefenceGuide-FreshnessMonitor/1.0 (+https://defence-guide.vercel.app/status)",
+          "User-Agent":
+            "DefenceGuide-FreshnessMonitor/1.0 (+https://defence-guide.vercel.app/status)",
         },
         signal: AbortSignal.timeout(15000),
       });
+
+      if (!res.ok) {
+        blockedCount += 1;
+        const msg = `${doc.id} (${doc.noticeNumber ?? "n/a"}) returned HTTP ${res.status} — lastCheckedAt and humanVerifiedAt (${doc.humanVerifiedAt}) left unchanged.`;
+        console.log(`::warning title=Source Check Blocked (${res.status})::${msg}`);
+        continue;
+      }
 
       const bodyText = await res.text();
       const sha256 = crypto
@@ -35,23 +45,25 @@ async function runFreshnessCheck() {
         .slice(0, 16);
 
       console.log(
-        `[OK] ${doc.id} (${doc.noticeNumber ?? "n/a"}) -> HTTP ${res.status}, sha256:${sha256} | humanVerifiedAt preserved: ${doc.humanVerifiedAt}`
+        `[VERIFIED_REACHABLE] ${doc.id} (${doc.noticeNumber ?? "n/a"}) -> HTTP ${res.status}, sha256:${sha256} | humanVerifiedAt preserved: ${doc.humanVerifiedAt}`
       );
 
-      // Update ONLY lastCheckedAt (never modify humanVerifiedAt automatically)
-      if (res.ok) {
-        await db
-          .update(sourceDocuments)
-          .set({ lastCheckedAt: new Date() })
-          .where(eq(sourceDocuments.id, doc.id));
-      }
+      await db
+        .update(sourceDocuments)
+        .set({ lastCheckedAt: new Date() })
+        .where(eq(sourceDocuments.id, doc.id));
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      console.warn(`[WARN] Could not reach ${doc.officialUrl} for ${doc.id}: ${msg}`);
+      blockedCount += 1;
+      const errMsg = err instanceof Error ? err.message : String(err);
+      console.log(
+        `::warning title=Source Check Error::Could not reach ${doc.officialUrl} for ${doc.id}: ${errMsg}`
+      );
     }
   }
 
-  console.log("Freshness check complete.");
+  console.log(
+    `Freshness check complete (${docs.length - blockedCount}/${docs.length} reachable; ${blockedCount} blocked/unreachable).`
+  );
 }
 
 runFreshnessCheck().catch((err) => {

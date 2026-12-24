@@ -90,7 +90,7 @@ export async function callGeminiStructuredApi(
   prompt: string
 ): Promise<RawLlmPayload> {
   const apiKey = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
   if (!apiKey) {
     throw new Error("GEMINI_API_KEY is missing");
@@ -108,8 +108,7 @@ export async function callGeminiStructuredApi(
       body: JSON.stringify({
         contents: [{ role: "user", parts: [{ text: prompt }] }],
         generationConfig: {
-          temperature: 0.1,
-          maxOutputTokens: 350,
+          maxOutputTokens: 800,
           responseMimeType: "application/json",
           responseSchema: {
             type: "OBJECT",
@@ -137,7 +136,6 @@ export async function callGeminiStructuredApi(
 
   return JSON.parse(text) as RawLlmPayload;
 }
-
 export async function answerNoticeQuestionWithLlmGate(
   request: AssistantQueryRequest,
   activeReleaseSpans: IndexedEvidence[],
