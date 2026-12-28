@@ -59,6 +59,10 @@ export default function CdsNoticeReaderBox() {
         Grounded strictly in human-verified UPSC Notice 4/2027-CDS-I clauses in
         Neon Postgres with post-generation citation verification.
       </p>
+      <p className="mt-1 text-xs font-medium text-amber-800">
+        Privacy note: Ask only about public UPSC rules — do not enter personal
+        info (DOB, name, phone, or IDs).
+      </p>
 
       <div className="mt-4 flex flex-wrap gap-2">
         {CDS_SAMPLE_QUESTIONS.map((sample) => (
@@ -114,11 +118,13 @@ export default function CdsNoticeReaderBox() {
 
       {result && (
         <div className="mt-5 space-y-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="rounded bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-800">
               Engine: {result.engineMode}
             </span>
-            <span className="text-xs text-slate-500">Release: {result.releaseId}</span>
+            <span className="text-xs text-slate-500">
+              Release: {result.releaseId}
+            </span>
           </div>
 
           <p className="whitespace-pre-line font-medium text-slate-900">
