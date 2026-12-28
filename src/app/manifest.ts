@@ -5,10 +5,24 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Indian Defence Career Navigator",
     short_name: "DefenceGuide",
     description:
-      "Independent, source-cited guidance and deterministic eligibility checks for Indian Defence entries.",
-    start_url: "/nda",
+      "Independent, source-cited, offline-capable guidance for NDA, CDS, AFCAT, and Indian Navy SSC officer entries.",
+    start_url: "/",
     display: "standalone",
     background_color: "#f8fafc",
     theme_color: "#0f172a",
+    icons: [
+      {
+        src: "/icon-192.png",
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/icon-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
+    ],
   };
 }
