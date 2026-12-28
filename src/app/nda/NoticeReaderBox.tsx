@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { AssistantQueryResponse } from "@/domain/contracts";
+import type { GroundedNoticeResult } from "@/ai/llmNoticeReader";
 
 const SAMPLE_QUESTIONS = [
   "Are OBC or EWS candidates exempted from the application fee?",
@@ -14,7 +14,7 @@ export default function NoticeReaderBox() {
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<AssistantQueryResponse | null>(null);
+  const [result, setResult] = useState<GroundedNoticeResult | null>(null);
 
   async function askQuestion(qText: string) {
     const trimmed = qText.trim();
@@ -38,7 +38,7 @@ export default function NoticeReaderBox() {
         throw new Error("Could not query the Notice Reader right now.");
       }
 
-      const data: AssistantQueryResponse = await res.json();
+      const data: GroundedNoticeResult = await res.json();
       setResult(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unexpected error.");
@@ -67,6 +67,10 @@ export default function NoticeReaderBox() {
         Answers are strictly grounded in human-verified UPSC clauses from our
         Neon database. It refuses to guess cutoffs, selection odds, or medical
         fitness.
+      </p>
+      <p className="mt-1 text-xs font-medium text-amber-800">
+        Privacy note: Ask only about public UPSC rules — do not enter personal
+        info (DOB, name, phone, or IDs).
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2">
@@ -117,6 +121,15 @@ export default function NoticeReaderBox() {
 
       {result && (
         <div className="mt-5 space-y-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="rounded bg-slate-200 px-2 py-0.5 text-xs font-semibold text-slate-800">
+              Engine: {result.engineMode}
+            </span>
+            <span className="text-xs text-slate-500">
+              Release: {result.releaseId}
+            </span>
+          </div>
+
           <p className="whitespace-pre-line font-medium text-slate-900">
             {result.answer}
           </p>

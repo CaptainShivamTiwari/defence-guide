@@ -1,6 +1,47 @@
 import Link from "next/link";
+import {
+  CycleLifecycleCta,
+  CycleLifecyclePill,
+} from "@/components/CycleLifecycleBanner";
+import EntryChecklist, {
+  type ChecklistItemDef,
+} from "@/components/EntryChecklist";
+import { VERIFIED_CYCLES } from "@/domain/lifecycle";
 import CdsEligibilityForm from "./CdsEligibilityForm";
 import CdsNoticeReaderBox from "./CdsNoticeReaderBox";
+
+const CDS_CHECKLIST: ChecklistItemDef[] = [
+  {
+    id: "cds-elig",
+    category: "Eligibility",
+    label:
+      "Verify academy DOB window, marital status, gender, and degree stream (or DGCA CPL for AFA)",
+  },
+  {
+    id: "cds-docs",
+    category: "Documents",
+    label:
+      "Keep degree/final-year bonafide, Class 10/12 marksheets, and photo ID ready (do not upload here)",
+  },
+  {
+    id: "cds-pattern",
+    category: "Exam",
+    label:
+      "Confirm paper track: 3 papers (IMA/INA/AFA) vs. 2 papers (OTA — English & GK only)",
+  },
+  {
+    id: "cds-admit",
+    category: "Application",
+    label:
+      "Track e-Admit Card and exam centre updates on upsconline.nic.in before 11/04/2027",
+  },
+  {
+    id: "cds-ssb",
+    category: "SSB / CPSS",
+    label:
+      "Plan two-stage SSB preparation (plus CPSS requirement if opting for Air Force Academy)",
+  },
+];
 
 const CDS_STAGES = [
   {
@@ -65,7 +106,7 @@ export default function CdsPage() {
       </aside>
 
       <header className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
               UPSC Notice 4/2027-CDS-I • 451 Tentative Vacancies
@@ -74,15 +115,10 @@ export default function CdsPage() {
               Combined Defence Services Examination (I), 2027
             </h1>
           </div>
-          <a
-            href="https://upsconline.nic.in/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-[44px] items-center rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800"
-          >
-            Apply on Official UPSC Portal ↗
-          </a>
+          <CycleLifecyclePill cycle={VERIFIED_CYCLES.cds} />
         </div>
+
+        <CycleLifecycleCta cycle={VERIFIED_CYCLES.cds} />
 
         <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-slate-200 pt-5 text-sm sm:grid-cols-4">
           <div>
@@ -120,6 +156,12 @@ export default function CdsPage() {
       <CdsEligibilityForm />
 
       <CdsNoticeReaderBox />
+
+      <EntryChecklist
+        entrySlug="cds"
+        heading="My Local CDS Preparation Checklist"
+        items={CDS_CHECKLIST}
+      />
 
       <section aria-labelledby="cds-roadmap-heading" className="space-y-4">
         <h2 id="cds-roadmap-heading" className="text-xl font-bold">
