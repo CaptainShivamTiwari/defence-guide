@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, boolean, timestamp, serial, integer } from "drizzle-orm/pg-core";
 
 export const contentReleases = pgTable("content_releases", {
   releaseId: text("release_id").primaryKey(),
@@ -49,4 +49,27 @@ export const recruitmentCycles = pgTable("recruitment_cycles", {
   courseLabel: text("course_label").notNull(),
   officialPortalUrl: text("official_portal_url").notNull(),
   status: text("status").notNull(), // "verified" | "changed_pending_review" | "archived"
+});
+
+export const sourceCheckRuns = pgTable("source_check_runs", {
+  id: serial("id").primaryKey(),
+  sourceDocumentId: text("source_document_id")
+    .notNull()
+    .references(() => sourceDocuments.id, { onDelete: "cascade" }),
+  httpStatus: integer("http_status"),
+  reachability: text("reachability").notNull(),
+  sha256: text("sha256"),
+  note: text("note"),
+  checkedAt: timestamp("checked_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const noticeQueryEvents = pgTable("notice_query_events", {
+  id: serial("id").primaryKey(),
+  entrySlug: text("entry_slug").notNull(),
+  releaseId: text("release_id").notNull(),
+  engineMode: text("engine_mode").notNull(),
+  fallbackReason: text("fallback_reason"),
+  citationCount: integer("citation_count").notNull().default(0),
+  latencyMs: integer("latency_ms").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
