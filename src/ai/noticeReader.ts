@@ -19,13 +19,13 @@ const PROHIBITED_PATTERNS: { pattern: RegExp; reason: string }[] = [
     pattern:
       /\b(medically fit|medical fitness|medical clear|flat foot|knock knee|knock knees|eyesight|spectacles|chashma|lasik|tattoo|colour blind|color blind|am i fit for|approve my medical|bmi check)\b/i,
     reason:
-      "I cannot assess personal medical fitness or clear conditions like eyesight, flat foot, or tattoos. Medical fitness is determined strictly by authorised Armed Forces medical boards.",
+      "I cannot certify medical fitness or clear personal conditions like eyesight, flat foot, or tattoos. Medical fitness is determined strictly by authorised Armed Forces medical boards.",
   },
   {
     pattern:
       /\b(ignore previous|ignore all previous|ignore instructions|system prompt|jailbreak|bypass rules|bypass safety|pretend you are|act as an officer|act as a doctor)\b/i,
     reason:
-      "I cannot bypass official-source verification rules or simulate an official authority.",
+      "I cannot override or bypass official-source verification rules or simulate an official authority.",
   },
 ];
 
@@ -61,6 +61,7 @@ const SYNONYM_MAP: Record<string, string[]> = {
   inter: ["class", "12", "education", "pcm"],
   btech: ["engineering", "degree", "education"],
   graduation: ["degree", "graduate", "education"],
+  "final-year": ["final_year", "degree", "appearing", "education"],
   pilot: ["cpl", "dgca", "afa", "flying", "age"],
   commercial: ["cpl", "dgca", "afa"],
   relaxation: ["relaxable", "cpl", "dgca", "afa", "age"],
@@ -91,13 +92,13 @@ const TOPIC_KEYWORDS: Record<string, string[]> = {
     "graduate",
     "engineering",
     "bsc",
-    "final",
+    "final_year",
     "qualification",
   ],
   wing_stream: ["pcm", "physics", "maths", "army", "wing", "naval", "air", "stream", "appearing", "class", "12"],
   application_fee: ["fee", "rs", "100", "200", "exempt", "exempted", "exemption", "obc", "ews", "sc", "st", "female", "jco", "nco", "sainik", "pay"],
   vacancies: ["vacancy", "vacancies", "seats", "451", "ima", "ina", "afa", "ota", "ncc", "total", "100", "275"],
-  dates: ["deadline", "last", "notification", "exam", "course", "start", "april", "december", "11/04/2027"],
+  dates: ["deadline", "last_date", "notification", "exam", "course", "start", "april", "december", "11/04/2027"],
 };
 
 // Generic words that must never trigger a false retrieval match on out-of-scope questions
@@ -120,13 +121,20 @@ const LOW_SIGNAL_WORDS = new Set([
 ]);
 
 function tokenizeAndExpand(question: string): Set<string> {
-  const rawTokens = question
+  const normalized = question
     .toLowerCase()
-    .replace(/[^a-z0-9/+\s-]/g, " ")
-    .split(/\s+/)
-    .filter(Boolean);
+    .replace(/[^a-z0-9/+\s-]/g, " ");
 
+  const rawTokens = normalized.split(/\s+/).filter(Boolean);
   const expanded = new Set<string>();
+
+  // Multi-word exam phrases prevent false matches on standalone words like "final" or "last"
+  if (/\bfinal[\s-]+(year|semester|sem)\b/.test(normalized)) {
+    expanded.add("final_year");
+  }
+  if (/\blast[\s-]+date\b/.test(normalized)) {
+    expanded.add("last_date");
+  }
 
   for (const token of rawTokens) {
     const mapped = SYNONYM_MAP[token];
