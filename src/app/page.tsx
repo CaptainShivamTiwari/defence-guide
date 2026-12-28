@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { CycleLifecyclePill } from "@/components/CycleLifecycleBanner";
+import { VERIFIED_CYCLES } from "@/domain/lifecycle";
 
 export default function HomePage() {
   return (
@@ -12,19 +14,23 @@ export default function HomePage() {
         </h1>
         <p className="max-w-2xl text-base text-slate-700">
           Deterministic eligibility checks, citation-gated Notice Reader answers
-          from Neon Postgres, local IndexedDB checklists, and direct links to
-          official UPSC portals—no login required.
+          from Neon Postgres, local checklists, and direct links to official
+          UPSC portals—no login required.
         </p>
       </div>
 
-      <section aria-label="Available recruitment entries" className="grid gap-4 sm:grid-cols-2">
+      <section
+        aria-label="Available recruitment entries"
+        className="grid gap-4 sm:grid-cols-2"
+      >
         <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div>
+          <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
               After Class 12 • UPSC 3/2027 NDA-I
             </p>
-            <h2 className="mt-1 text-xl font-bold">NDA &amp; NA (I), 2027</h2>
-            <p className="mt-2 text-sm text-slate-600">
+            <h2 className="text-xl font-bold">NDA &amp; NA (I), 2027</h2>
+            <CycleLifecyclePill cycle={VERIFIED_CYCLES.nda} />
+            <p className="pt-1 text-sm text-slate-600">
               Check Army, Air Force &amp; Naval Wing rules, track your local
               checklist, and query verified UPSC clauses.
             </p>
@@ -38,12 +44,13 @@ export default function HomePage() {
         </div>
 
         <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div>
+          <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
               Graduates &amp; Final Year • UPSC 4/2027-CDS-I
             </p>
-            <h2 className="mt-1 text-xl font-bold">CDS (I), 2027</h2>
-            <p className="mt-2 text-sm text-slate-600">
+            <h2 className="text-xl font-bold">CDS (I), 2027</h2>
+            <CycleLifecyclePill cycle={VERIFIED_CYCLES.cds} />
+            <p className="pt-1 text-sm text-slate-600">
               Evaluate all 5 academies (IMA, INA, AFA, OTA Men &amp; Women — 451
               vacancies) simultaneously with official citations.
             </p>
